@@ -1,10 +1,14 @@
 BILATiny
 Copyright 2026 Long Ngo / contributors
 
-This project is designed as a CVNSS4.0 specialization layer around the open
-Needle 2 ecosystem. Needle source and package are distributed by Cactus Compute
-under the Apache License 2.0. BILATiny does not claim authorship of Needle or the
-Simple Attention Network research.
+BILATiny is a tiny local action-translation runtime and training profile built
+around the open Needle 2 ecosystem. Needle source and package are distributed by
+Cactus Compute under the Apache License 2.0. BILATiny does not claim authorship of
+Needle or the Simple Attention Network research.
+
+The project adds a proposal-only action loop, deterministic schema validation,
+permission/risk policy gates, optional human confirmation, executor feedback,
+training profiles and edge-oriented packaging around the neural substrate.
 
 The embedded CVNSS4.0 rule data is derived from the audit-safe converter supplied
 to this project and preserves its explicit candidate graph, canonical policies,
