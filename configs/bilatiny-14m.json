@@ -1,0 +1,43 @@
+{
+  "model_name": "BILATiny-14M",
+  "status": "training-profile",
+  "neural_substrate": "Needle 2 / Simple Attention Network",
+  "parameters_approx": 45000000,
+  "vocab_size": 8192,
+  "d_model": 768,
+  "num_layers": 27,
+  "num_heads": 12,
+  "num_kv_heads": 6,
+  "engram_orders": [2, 3],
+  "engram_layers": [2, 15],
+  "mhc_lanes": 4,
+  "runtime_context_tokens": 256,
+  "training_max_len": 1024,
+  "lora": {
+    "rank": 16,
+    "alpha": 32,
+    "targets": ["q_proj", "k_proj", "v_proj", "gate_proj", "out_proj"]
+  },
+  "deployment": {
+    "format": ".cact",
+    "target_archive_mb": 14,
+    "raw_int2_weight_mb_estimate": 11.25,
+    "memory_target_mb": 28,
+    "note": "Archive and RAM targets must be measured on the exported checkpoint/runtime; they are not guaranteed by this config alone."
+  },
+  "cvnss_core": {
+    "converter_version": "5.0.0-audit-safe",
+    "base_rows": 758,
+    "patch_entries": 336,
+    "ambiguity_groups": 56,
+    "critical_collisions": 5,
+    "silent_reverse_overwrite": 0
+  },
+  "tasks": [
+    "cqn_to_cvnss_routing",
+    "cvnss_to_cqn_routing",
+    "contextual_ambiguity_resolution",
+    "structured_extraction",
+    "edge_tool_calling"
+  ]
+}
