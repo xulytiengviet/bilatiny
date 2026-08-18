@@ -1,6 +1,8 @@
 {
   "model_name": "BILATiny-14M",
+  "version": "0.2.0",
   "status": "training-profile",
+  "positioning": "tiny local action-translation model with an audit-safe CVNSS4.0 codec",
   "neural_substrate": "Needle 2 / Simple Attention Network",
   "parameters_approx": 45000000,
   "vocab_size": 8192,
@@ -18,6 +20,28 @@
     "alpha": 32,
     "targets": ["q_proj", "k_proj", "v_proj", "gate_proj", "out_proj"]
   },
+  "action_loop": {
+    "planner_api": "Needle.complete",
+    "proposal_only": true,
+    "max_iterations": 8,
+    "min_confidence": 0.55,
+    "gates": [
+      "tool_exists",
+      "json_schema",
+      "confidence",
+      "permission_policy",
+      "human_confirmation",
+      "executor"
+    ],
+    "feedback": "executor observation -> planner",
+    "risk_defaults": {
+      "low": "allow if schema and permission pass",
+      "medium": "configurable confirmation",
+      "high": "human confirmation",
+      "critical": "deny unless application explicitly enables"
+    },
+    "confidence_none": "do not synthesize a score; deterministic policy remains authoritative"
+  },
   "deployment": {
     "format": ".cact",
     "target_archive_mb": 14,
@@ -26,6 +50,7 @@
     "note": "Archive and RAM targets must be measured on the exported checkpoint/runtime; they are not guaranteed by this config alone."
   },
   "cvnss_core": {
+    "role": "deterministic Vietnamese codec subsystem",
     "converter_version": "5.0.0-audit-safe",
     "base_rows": 758,
     "patch_entries": 336,
@@ -34,10 +59,14 @@
     "silent_reverse_overwrite": 0
   },
   "tasks": [
+    "tool_retrieval",
+    "tool_selection",
+    "argument_extraction",
+    "multi_call_generation",
+    "no_tool_detection",
+    "structured_extraction",
     "cqn_to_cvnss_routing",
     "cvnss_to_cqn_routing",
-    "contextual_ambiguity_resolution",
-    "structured_extraction",
-    "edge_tool_calling"
+    "contextual_ambiguity_resolution"
   ]
 }
