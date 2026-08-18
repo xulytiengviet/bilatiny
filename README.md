@@ -1,43 +1,204 @@
-# 🧠 BILATiny — Neural CVNSS4.0 Codec
+# ⚡ BILATiny — Tiny Action Foundation Model + Neural CVNSS4.0 Codec
 
-> **Mô hình nền tảng siêu nhỏ cho tiếng Việt/CVNSS4.0 trên thiết bị biên.**  
-> Thiết kế cho điện thoại, thiết bị đeo, gateway nhà thông minh và robot; mục tiêu artifact neural khoảng **14 MB** và bộ nhớ runtime thấp.
+> **LLM lớn là “bộ não suy nghĩ”; BILATiny là “hệ thần kinh vận động”.**
+>
+> BILATiny được thiết kế để biến **ý định/ngôn ngữ tự nhiên → function call/API có cấu trúc** trên thiết bị cục bộ, sau đó đưa call qua schema, confidence, permission, policy và confirmation trước khi executor được phép chạm tới phần mềm hay phần cứng.
 
 [![test](https://github.com/xulytiengviet/bilatiny/actions/workflows/test.yml/badge.svg)](https://github.com/xulytiengviet/bilatiny/actions)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/License-Apache--2.0-green)
-![Edge](https://img.shields.io/badge/Edge--AI-CVNSS4.0-orange)
+![Edge](https://img.shields.io/badge/Edge--AI-Action%20Translation-orange)
+![CVNSS](https://img.shields.io/badge/CVNSS4.0-Audit--Safe-purple)
 
 ## BILATiny là gì?
 
-BILATiny không biến CVNSS4.0 thành một chatbot 14 MB. Nó là **Neural Codec lai**:
+BILATiny **không phải chatbot thu nhỏ**. Model chỉ cần cực kỳ giỏi một câu hỏi:
 
-- **Deterministic CVNSS4.0 Core** thực hiện chuyển đổi chính xác, canonical hóa, audit và candidate graph.
-- **Needle 2 / Simple Attention Network (SAN)** làm lớp neural để hiểu ý định, gọi đúng công cụ và chọn ứng viên khi giải mã cần ngữ cảnh.
-- **LoRA → merge → `.cact`** giữ deployment gọn trong một artifact neural duy nhất.
-- Nếu không có weights, deterministic codec vẫn hoạt động hoàn toàn offline.
+> **“Với task này, tôi phải gọi function nào và truyền arguments nào?”**
+
+Large LLM có thể xử lý cognition — hiểu ngữ cảnh, suy luận, lập kế hoạch và hội thoại. BILATiny xử lý action translation — chọn tool, chọn function, trích xuất tham số và sinh structured output.
 
 ```text
-CQN / CVNSS4.0
-      │
-      ▼
-┌───────────────────────┐
-│ CVNSS4.0 Audit-Safe  │  exact rules
-│ deterministic codec   │
-└──────────┬────────────┘
-           │ ambiguous / intent
-           ▼
-┌───────────────────────┐
-│ Needle 2 / SAN ~45M   │  context
-│ LoRA CVNSS4.0         │
-└──────────┬────────────┘
-           ▼
- validated structured result
+                    ┌──────────────────────────────┐
+User ───────────────►│ Large LLM (optional)         │
+                    │ reasoning · planning          │
+                    └──────────────┬───────────────┘
+                                   │ task / intent
+                                   ▼
+                    ┌──────────────────────────────┐
+                    │ BILATiny                     │
+                    │ tool retrieval/selection     │
+                    │ argument extraction          │
+                    │ structured function_calls    │
+                    └──────────────┬───────────────┘
+                                   │ proposal only
+                                   ▼
+                    ┌──────────────────────────────┐
+                    │ Safety / Policy Gate         │
+                    │ schema · confidence          │
+                    │ permission · confirmation    │
+                    └──────────────┬───────────────┘
+                                   ▼
+                    API · MQTT · BLE · GPIO · MCP
+                                   ▼
+                    Robot · IoT · OS · App · Device
 ```
 
-## ✅ Lõi CVNSS4.0 đã được đóng băng bằng test
+Với lệnh đơn giản, large LLM không cần tham gia:
 
-Bảng luật nhúng trong repo được chuyển từ converter `5.0.0-audit-safe` và giữ nguyên các chỉ số audit:
+```text
+"Tắt đèn phòng khách"
+        ↓
+BILATiny local
+        ↓
+set_light(room="living_room", state="off")
+        ↓
+Policy
+        ↓
+Home Assistant / MQTT / Zigbee
+```
+
+## 🔄 Action loop chuẩn hóa 0.2
+
+```text
+Task
+ ↓
+Needle.complete()       ← model chỉ đề xuất call
+ ↓
+function_calls
+ ↓
+Schema validation
+ ↓
+Confidence gate
+ ↓
+Permission / Policy
+ ↓
+Human confirmation? ── no ──► stop/pending
+ ↓ yes / not required
+Executor
+ ↓
+API / Device
+ ↓
+Observation
+ └──────────────────────────► planner
+                               ↓
+                         next call / final
+```
+
+**Safety invariant:** generic action runtime **không dùng `Needle.run()`** vì API đó tự thực thi callable. BILATiny đăng ký với Needle **chỉ JSON schema** và giữ handler thật trong `ToolRegistry`; model không có đường trực tiếp tới actuator.
+
+## 🚀 Quick start
+
+```bash
+git clone https://github.com/xulytiengviet/bilatiny
+cd bilatiny
+pip install -e '.[neural]'
+```
+
+### Tạo action tool
+
+```python
+from bilatiny import PolicyEngine, action_tool
+from bilatiny.neural import BilaTinyActionAgent
+
+@action_tool(
+    risk="low",
+    permission="home:lights",
+    parameters={
+        "type": "object",
+        "properties": {
+            "room": {"type": "string"},
+            "brightness": {"type": "integer", "minimum": 0, "maximum": 100}
+        },
+        "required": ["room", "brightness"],
+        "additionalProperties": False
+    }
+)
+def set_light(room: str, brightness: int):
+    # Thay stub này bằng MQTT / Home Assistant / REST executor của bạn.
+    return {"room": room, "brightness": brightness}
+
+agent = BilaTinyActionAgent(
+    [set_light],
+    policy=PolicyEngine(),
+)
+
+result = agent.run(
+    "Giảm đèn phòng ngủ còn 20%.",
+    granted_permissions={"home:lights"},
+)
+print(result)
+```
+
+BILATiny sẽ không coi câu trả lời tự nhiên kiểu “Được rồi, tôi đã tắt đèn” là mục tiêu. Mục tiêu là structured call có thể kiểm tra được.
+
+## 🛡️ Risk / permission / confirmation
+
+Mỗi tool có metadata deterministic:
+
+```python
+@action_tool(
+    risk="high",
+    permission="home:locks",
+)
+def unlock_door(door: str):
+    ...
+```
+
+Mặc định:
+
+| Risk | Hành vi mặc định |
+|---|---|
+| `low` | chạy nếu schema + permission hợp lệ |
+| `medium` | có thể bật confirmation bằng policy |
+| `high` | luôn chờ human confirmation |
+| `critical` | deny trừ khi ứng dụng chủ động cho phép |
+
+Nếu checkpoint tuned trả `confidence=None`, BILATiny **không bịa score**. Policy và permission vẫn là nguồn quyết định.
+
+Xem ví dụ đầy đủ: [`examples/safe_action_loop.py`](examples/safe_action_loop.py).
+
+## 🧠 Neural substrate ~45M → mục tiêu artifact ~14 MB
+
+BILATiny dùng Needle 2 / Simple Attention Network làm neural substrate và không tuyên bố phát minh kiến trúc Needle/SAN.
+
+Profile hiện tại:
+
+```text
+vocab             8192
+model width        768
+layers              27
+query heads          12
+KV heads              6
+Engram orders        2,3
+Engram layers       2,15
+MHC lanes              4
+adaptation          LoRA
+export              .cact / low-bit
+context target      256
+```
+
+45 triệu trọng số ở 2 bit có raw payload lý thuyết khoảng **11.25 MB**. Artifact thực tế còn metadata, quantization tables và tensor khác bit-width, nên **~14 MB là deployment target**, không phải con số được giả lập bằng file random.
+
+Repo hiện cung cấp mã nguồn + training/export pipeline; chỉ gọi một artifact là `BILATiny-14M` sau khi checkpoint thật được train, export và đo kích thước.
+
+## 🔤 CVNSS4.0 vẫn là deterministic core
+
+BILATiny 0.2 mở rộng từ Neural CVNSS4.0 Codec thành action foundation layer, nhưng CVNSS4.0 vẫn là subsystem native để xử lý tiếng Việt gọn và audit-safe:
+
+```text
+Vietnamese / CVNSS4.0
+        ↓
+CVNSS4.0 deterministic core
+        │
+        ├─ encode/decode
+        ├─ canonicalization
+        ├─ candidate graph
+        ├─ ambiguity inspection
+        └─ audit/self-test
+```
+
+Các invariant nhúng trong repo:
 
 | Hạng mục | Giá trị |
 |---|---:|
@@ -48,15 +209,9 @@ Bảng luật nhúng trong repo được chuyển từ converter `5.0.0-audit-sa
 | Collision quan trọng | 5 |
 | Silent reverse overwrite | 0 |
 
-Năm collision ngắn được kiểm tra riêng là `ed`, `es`, `od`, `of`, `os`.
-
-## 🚀 Quick start — deterministic codec
+Năm collision ngắn được test riêng: `ed`, `es`, `od`, `of`, `os`.
 
 ```bash
-git clone https://github.com/xulytiengviet/bilatiny
-cd bilatiny
-pip install -e .
-
 bilatiny convert "tôi yêu tiếng Việt" --from cqn
 bilatiny audit
 bilatiny self-test
@@ -68,96 +223,61 @@ Python:
 from bilatiny import codec
 
 encoded = codec.from_cqn("tôi yêu tiếng Việt")["cvss"]
-print(encoded)  # toiy iwy tizb Vidf
-
+print(encoded)
 print(codec.from_cvss(encoded)["cqn"])
 print(codec.inspect_word("es"))
 ```
 
-## 🧩 Neural runtime
+## 🏋️ Dữ liệu huấn luyện
+
+### Action-calling seed
 
 ```bash
-pip install -e '.[neural]'
+bilatiny make-action-data --out data/action_seed.jsonl
 ```
 
-```python
-from bilatiny.neural import NeuralCVNSSCodec
+Seed gồm smart home, robot, smartphone, wearable, vehicle, multi-call và no-tool. Nó chỉ dùng để kiểm tra contract/curriculum; model production cần dataset lớn hơn nhiều.
 
-agent = NeuralCVNSSCodec(weights="dist/bilatiny-14m.cact")
-result = agent.run("Giải mã từ CVNSS4.0 này theo đúng ngữ cảnh: ...")
-print(result)
-```
-
-Các tool neural có sẵn:
-
-- `encode_cvnss`
-- `decode_cvnss`
-- `inspect_cvnss`
-- `candidates_cvnss`
-- `resolve_ambiguity`
-- `audit_cvnss`
-
-## 🏋️ Tạo BILATiny ~14 MB
-
-Repo **không gắn nhãn một file random/untrained là “mô hình 14 MB”**. Quy trình dưới đây tạo adapter CVNSS4.0 trên Needle 2 rồi merge/export; sau khi chạy cần đo kích thước file thật.
+### CVNSS4.0 specialization
 
 ```bash
-pip install -e '.[neural]'
-
 bilatiny make-data \
   --input data/corpus.sample.txt \
   --out data/cvnss_train.jsonl
+```
 
-bilatiny finetune data/cvnss_train.jsonl \
+### Fine-tune LoRA
+
+```bash
+bilatiny finetune data/action_train.jsonl \
   --epochs 12 --rank 16 --alpha 32 \
   --out checkpoints/bilatiny_lora.pkl
+```
 
+### Export
+
+```bash
 bilatiny build \
   --checkpoint checkpoints/needle2.pkl \
   --lora checkpoints/bilatiny_lora.pkl \
   --out dist/bilatiny-14m.cact
 ```
 
-Hoặc:
-
-```bash
-./scripts/train.sh path/to/vietnamese_corpus.txt
-```
-
-### Vì sao 45M tham số có thể xuống vùng 14 MB?
-
-45 triệu trọng số ở 2 bit có raw payload lý thuyết khoảng **11,25 MB**. Artifact thực tế lớn hơn vì một số tensor dùng bit-width khác, metadata, bảng lượng tử và định dạng engine. Vì vậy **14 MB là target deployment**, không phải con số được hard-code trong README.
-
-```bash
-bilatiny size
-ls -lh dist/bilatiny-14m.cact
-```
+Đọc [`docs/TRAINING.md`](docs/TRAINING.md) trước khi tạo release weights.
 
 ## 📱 Thiết bị mục tiêu
 
-| Thiết bị | Vai trò |
-|---|---|
-| Điện thoại ARM64 | chuyển đổi, trợ lý nhập liệu, NLP cục bộ |
-| Đồng hồ/thiết bị đeo | lệnh ngắn, UI tiếng Việt, offline intent |
-| Nhà thông minh | gateway cục bộ, không phụ thuộc cloud |
-| Robot | command routing + CVNSS IR + audit |
-| Edge box/Raspberry Pi-class | hub NLP nhỏ gọn |
+- smartphone / tablet ARM64;
+- smartwatch và thiết bị đeo có application processor;
+- kính thông minh;
+- smart-home gateway;
+- robot và drone controller Linux/Android;
+- xe thông minh / infotainment;
+- Raspberry Pi-class và edge computer.
 
-> MCU vài trăm KB RAM không chạy neural runtime 14 MB trực tiếp; chúng có thể chạy codec xác định hoặc kết nối tới SoC/gateway.
+MCU vài trăm KB RAM không chạy neural runtime ~14 MB trực tiếp. ESP32/MCU phù hợp ở vai trò peripheral/actuator nhận lệnh đã được policy layer phê duyệt từ SoC/gateway.
 
-## 🔬 Dữ liệu huấn luyện
-
-`bilatiny make-data` tạo JSONL đúng hợp đồng Needle từ corpus tiếng Việt:
-
-1. CQN → CVNSS4.0 routing.
-2. CVNSS4.0 → CQN routing.
-3. Mining các từ có nhiều candidate.
-4. Contextual ambiguity resolution.
-5. Negative/off-topic để giảm gọi tool sai.
-
-Bộ chuyển đổi chính xác vẫn nằm ngoài model; model học **khi nào gọi gì** và **chọn ứng viên nào khi ngữ cảnh cần thiết**.
-
-## 🧪 Kiểm thử
+## 🧪 Test
 
 ```bash
 pip install -e '.[test]'
@@ -165,21 +285,61 @@ pytest -q
 python scripts/benchmark_codec.py
 ```
 
-CI kiểm tra audit invariants và self-test ở mỗi push/PR.
+Test suite kiểm tra:
 
-## 🏗️ Thiết kế
+- CVNSS audit invariants;
+- packed rule integrity;
+- CVNSS training contract;
+- action dataset contract;
+- schema validation;
+- permission denial;
+- high-risk confirmation;
+- executor feedback loop;
+- `confidence=None` handling.
 
-Đọc:
+## 🧱 Cấu trúc repo
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- [`docs/TRAINING.md`](docs/TRAINING.md)
-- [`MODEL_CARD.md`](MODEL_CARD.md)
+```text
+bilatiny/
+├── action.py       # ToolRegistry · PolicyEngine · ActionLoop
+├── neural.py       # Needle proposal-only planner + BILATiny agent
+├── codec.py        # deterministic CVNSS4.0 audit-safe core
+├── dataset.py      # CVNSS + generic action training data
+├── san.py          # 45M-class SAN profile
+├── cli.py
+└── data/
+
+examples/
+└── safe_action_loop.py
+
+docs/
+├── ARCHITECTURE.md
+└── TRAINING.md
+```
+
+## 🎯 Triết lý
+
+```text
+Large LLM
+"What should I do?"
+        ↓
+BILATiny
+"Which function should execute it?"
+        ↓
+Policy / Runtime
+"Is it allowed and valid?"
+        ↓
+Machine
+"Execute."
+```
+
+BILATiny hướng tới trở thành một **lớp trí tuệ hành động nhỏ, nhanh và chạy cục bộ** — cầu nối giữa ngôn ngữ con người và API, phần mềm, cảm biến, robot cùng thế giới vật lý.
 
 ## Nguồn và ghi công
 
-BILATiny sử dụng Needle 2 làm neural substrate và tuân thủ Apache-2.0 của dự án Needle/Cactus Compute. BILATiny không tuyên bố phát minh Needle hay Simple Attention Network.
-
-CVNSS4.0 trong tài liệu nguồn được mô tả là hệ thống của hai đồng tác giả **Kiều Trường Lâm** và **Trần Tư Bình**, hình thành bằng cách phối hợp Chữ Việt Nhanh và Ký hiệu dấu. Repo này tập trung vào phần triển khai phần mềm, audit, huấn luyện và edge runtime.
+- Neural substrate: Needle 2 / Simple Attention Network, Cactus Compute.
+- CVNSS4.0 trong tài liệu nguồn là hệ thống của hai đồng tác giả **Kiều Trường Lâm** và **Trần Tư Bình**.
+- Repository này tập trung vào implementation, deterministic audit, action loop, training pipeline và edge deployment.
 
 ## License
 
