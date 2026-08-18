@@ -1,0 +1,12 @@
+BILATiny
+Copyright 2026 Long Ngo / contributors
+
+This project is designed as a CVNSS4.0 specialization layer around the open
+Needle 2 ecosystem. Needle source and package are distributed by Cactus Compute
+under the Apache License 2.0. BILATiny does not claim authorship of Needle or the
+Simple Attention Network research.
+
+The embedded CVNSS4.0 rule data is derived from the audit-safe converter supplied
+to this project and preserves its explicit candidate graph, canonical policies,
+and collision fixes. CVNSS4.0 is credited in the accompanying documentation to
+its original authors as described by the supplied handbook.
