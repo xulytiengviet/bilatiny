@@ -1,7 +1,7 @@
 [project]
 name = "bilatiny"
-version = "0.1.0"
-description = "Neural CVNSS4.0 Codec for tiny edge devices: deterministic codec + Needle/SAN context resolver."
+version = "0.2.0"
+description = "Tiny local action-translation model: policy-gated tool calling plus an audit-safe CVNSS4.0 codec."
 requires-python = ">=3.9"
 readme = "README.md"
 license = {text = "Apache-2.0"}
