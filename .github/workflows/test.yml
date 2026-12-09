@@ -5,7 +5,7 @@ on:
 
 jobs:
   core:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
@@ -20,3 +20,6 @@ jobs:
       - run: bilatiny audit
       - run: bilatiny self-test
       - run: bilatiny make-action-data --out /tmp/action_seed.jsonl
+      - run: viori fold data/corpus.sample.txt /tmp/viori.json --steps 100
+      - run: viori restore /tmp/viori.json "toi yeu tieng Viet"
+      - run: viori generate /tmp/viori.json "Tôi" --max-new 8

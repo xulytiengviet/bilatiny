@@ -12,8 +12,11 @@ from .action import (
 )
 from .codec import CVNSSCodec, WordInspection, codec, VERSION, RULESET
 
-__version__ = "0.2.0"
+from .viori import Origami, DNA, Limits, FactorModel, dna
+
+__version__ = "0.3.0"
 __all__ = [
+    "Origami", "DNA", "Limits", "FactorModel", "dna",
     "ActionLoop",
     "ActionLoopResult",
     "PolicyDecision",

@@ -1,4 +1,4 @@
-# ⚡ BILATiny — Tiny Action Foundation Model + Neural CVNSS4.0 Codec
+# BILATiny v0.3.0 — ViOri + Tiny Action Foundation Model
 
 > **LLM lớn là “bộ não suy nghĩ”; BILATiny là “hệ thần kinh vận động”.**
 >
@@ -344,3 +344,14 @@ BILATiny hướng tới trở thành một **lớp trí tuệ hành động nh�
 ## License
 
 Apache License 2.0. Xem [`LICENSE`](LICENSE) và [`NOTICE`](NOTICE).
+
+
+## ViOri v0.3 — kiến trúc Origami
+
+Lõi CVNSS4.0 giữ nguyên; ViOri bổ sung gấp–mở ứng viên, DNA âm tiết, Viterbi, embedding phân rã int8 có thể huấn luyện và sinh chuỗi ngắn từ corpus offline. Không thay đổi action policy. Đây là runtime tham chiếu Python, chưa xác nhận 99%, chưa đo RAM ESP32. Xem [đặc tả và hướng dẫn](docs/VIORI.md).
+
+```sh
+viori fold data/corpus.sample.txt local.vori.json --steps 1000
+viori restore local.vori.json "toi yeu tieng Viet"
+viori stats local.vori.json
+```

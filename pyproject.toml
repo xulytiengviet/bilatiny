@@ -1,6 +1,6 @@
 [project]
 name = "bilatiny"
-version = "0.2.0"
+version = "0.3.0"
 description = "Tiny local action-translation model: policy-gated tool calling plus an audit-safe CVNSS4.0 codec."
 requires-python = ">=3.9"
 readme = "README.md"
@@ -16,6 +16,7 @@ test = ["pytest"]
 
 [project.scripts]
 bilatiny = "bilatiny.cli:main"
+viori = "bilatiny.viori_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["bilatiny*"]
