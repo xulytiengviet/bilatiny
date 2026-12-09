@@ -1,4 +1,4 @@
-# BILATiny Model Card — v0.2
+# BILATiny Model Card — v0.3.0
 
 **Trạng thái:** mã nguồn + pipeline huấn luyện/export. Repository chưa tuyên bố có pretrained checkpoint production đạt chính xác 14 MB.
 
@@ -82,3 +82,8 @@ Neural substrate Needle 2/SAN khoảng 45M parameters. 2-bit raw payload lý thu
 ## Ghi công
 
 Neural substrate dựa trên Needle 2 / Simple Attention Network của Cactus Compute. CVNSS4.0 trong tài liệu nguồn là công trình của Kiều Trường Lâm và Trần Tư Bình. BILATiny tập trung vào implementation, action loop, deterministic audit, training và edge deployment.
+
+
+## ViOri v0.3.0 — language runtime
+
+Mô-đun ViOri là runtime Python tham chiếu, dùng chung converter CVNSS4.0. Hỗ trợ Fold/Unfold, Viterbi, embedding phân rã INT8 huấn luyện từ corpus, sinh chuỗi ngắn theo bigram. Chưa có benchmark độc lập 99%, lõi 2K chưa kiểm chứng, chưa có runtime Trit native hay số đo RAM ESP32. Không kết nối trực tiếp đầu ra sinh văn bản với actuator. Xem [VIORI.md](docs/VIORI.md).

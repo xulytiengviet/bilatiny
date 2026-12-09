@@ -1,7 +1,7 @@
 [project]
 name = "bilatiny"
 version = "0.3.0"
-description = "Tiny local action-translation model: policy-gated tool calling plus an audit-safe CVNSS4.0 codec."
+description = "ViOri offline Vietnamese neuro-symbolic runtime and policy-gated local action translation with CVNSS4.0."
 requires-python = ">=3.9"
 readme = "README.md"
 license = {text = "Apache-2.0"}

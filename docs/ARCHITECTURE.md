@@ -1,6 +1,6 @@
-# Kiến trúc BILATiny 0.2 — cognition → action → observation
+# Kiến trúc BILATiny v0.3.0 — ViOri và Action Agent
 
-BILATiny được chuẩn hóa thành **lớp trí tuệ hành động cục bộ**. Nó không cố trở thành chatbot đa năng. Nhiệm vụ cốt lõi là nhận một yêu cầu đã đủ rõ — trực tiếp từ người dùng hoặc từ một LLM lớn — rồi chuyển yêu cầu đó thành **tool/function call có cấu trúc**.
+Mô-đun Action Agent được chuẩn hóa thành **lớp trí tuệ hành động cục bộ**. Nó không cố trở thành chatbot đa năng. Nhiệm vụ cốt lõi là nhận một yêu cầu đã đủ rõ — trực tiếp từ người dùng hoặc từ một LLM lớn — rồi chuyển yêu cầu đó thành **tool/function call có cấu trúc**.
 
 CVNSS4.0 vẫn được giữ như một **deterministic Vietnamese codec** tích hợp: dùng cho encode/decode, canonicalization, candidate graph và audit. Neural layer không được phép tự sáng tác luật CVNSS4.0.
 
@@ -228,3 +228,8 @@ CQ/mixed low-bit export
 - hệ thống ô tô/infotainment có application processor.
 
 MCU vài trăm KB RAM không phải đích trực tiếp của neural model 14 MB. MCU nên giữ vai trò peripheral/actuator và nhận lệnh đã được policy layer phê duyệt từ gateway/SoC.
+
+
+## ViOri: lớp ngôn ngữ dùng chung
+
+CVNSS4.0 → DNA theo chính tả → Fold/Unfold → Lexical Lattice/Viterbi + FactorModel INT8 → gợi ý Quốc ngữ. Mô-đun độc lập với executor; không thay thế policy gate. Xem [đặc tả ViOri](VIORI.md) cho giới hạn và lộ trình native.

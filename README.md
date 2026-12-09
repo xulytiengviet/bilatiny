@@ -10,9 +10,13 @@
 ![Edge](https://img.shields.io/badge/Edge--AI-Action%20Translation-orange)
 ![CVNSS](https://img.shields.io/badge/CVNSS4.0-Audit--Safe-purple)
 
-## BILATiny là gì?
+## Hai mô-đun đồng nhất
 
-BILATiny **không phải chatbot thu nhỏ**. Model chỉ cần cực kỳ giỏi một câu hỏi:
+ViOri v0.3.0 xử lý ngôn ngữ tiếng Việt cục bộ; Action Agent giữ vai trò chuyển ý định thành đề xuất tool call có kiểm soát. Hai mô-đun dùng chung CVNSS4.0 nhưng không tự động nối đầu ra sinh văn bản vào executor. [Website dự án](https://xulytiengviet.github.io/bilatiny/) · [ViOri SDK](docs/VIORI.md).
+
+## Action Agent là gì?
+
+Action Agent **không phải chatbot thu nhỏ**. Mô-đun tập trung vào câu hỏi:
 
 > **“Với task này, tôi phải gọi function nào và truyền arguments nào?”**
 
